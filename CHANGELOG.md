@@ -12,6 +12,10 @@
 
 ### Pending Release
 
+### v4.15.0
+
+- :tada: Add a `Type` column to the `Icons` input - a MIL-STD-2525E Symbol ID, chosen with the CloudTAK type picker, that overrides the `EventType` for alerts matching the row
+
 ### v4.14.0
 
 - :tada: Add the `Icons` input - JSONata queries evaluated against an alert, the first that matches sets the icon its Event is created with, chosen with the CloudTAK icon picker

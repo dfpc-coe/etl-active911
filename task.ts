@@ -10,7 +10,7 @@ import { PARSER_NAMES, parseNarrative, renderRemarks } from './lib/parsers/index
 import { EventCacheSchema, EventSync } from './lib/events.js';
 import type { EventCache } from './lib/events.js';
 import { coordinates, fallback } from './lib/location.js';
-import { compileIcons, iconFor } from './lib/icon.js';
+import { compileIcons, ruleFor } from './lib/icon.js';
 import type { IconRule } from './lib/icon.js';
 
 /** MIL-STD-2525E Incident symbol - the CloudTAK default for a new Event */
@@ -37,13 +37,18 @@ const Env = Type.Object({
             description: 'JSONata query evaluated against the alert - ie $contains(description, "FIRE") - leave blank to match every alert',
             default: ''
         }),
+        Type: Type.String({
+            '@widget': 'type',
+            'description': 'MIL-STD-2525E Symbol ID an Event is given when the query matches - leave blank to use the EventType',
+            'default': ''
+        }),
         Icon: Type.String({
             '@widget': 'icon',
             'description': 'Icon an Event is created with when the query matches',
             'default': ''
         })
     }), {
-        description: 'Icon an alert Event is first created with - the first matching query wins & alerts that match none use the default icon of the EventType',
+        description: 'Type & Icon of an alert Event - the first matching query wins & alerts that match none use the EventType and its default icon',
         default: []
     })),
     ActiveHours: Type.Number({
@@ -231,15 +236,15 @@ export default class Task extends ETL {
         }
 
         const metadata = { ...alert, narrative };
-        const icon = await iconFor(run.icons, metadata);
+        const rule = await ruleFor(run.icons, metadata);
 
         await sync.sync({
             external: alert.id,
             ended,
-            style: icon ? { icon } : undefined,
+            style: rule?.icon ? { icon: rule.icon } : undefined,
             event: {
                 name: EventSync.clampName(alert.description.trim() || `Alert ${alert.id}`),
-                type: env.EventType || EVENT_SIDC,
+                type: rule?.type || env.EventType || EVENT_SIDC,
                 priority: EventSync.priorityOf(alert.priority),
                 geometry: {
                     type: 'Point',
