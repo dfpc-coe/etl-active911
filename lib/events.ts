@@ -9,7 +9,6 @@ import type {
     CoreEventAssignment
 } from '@tak-ps/etl';
 
-/** CloudTAK Event ID, a digest of the last state written & the expiry last set, keyed by external ID */
 export const EventCacheSchema = Type.Record(Type.String(), Type.Object({
     id: Type.String(),
     hash: Type.String(),
@@ -31,6 +30,8 @@ export type SyncedCall = {
     external: string;
     event: SyncedEvent;
     assignees: Array<Assignee>;
+    /** Only applied when the Event is created so later edits by users are kept */
+    style?: CoreEventCreate['style'];
     /** A fixed time the Event ends - set when the source never closes a record, otherwise the expiry is extended on every write */
     ended?: string;
 };
@@ -45,7 +46,6 @@ export type Counts = {
 };
 
 export type EventSyncOptions = {
-    /** External ID system the records are filed under */
     system: string;
     /** Remark that marks the Assignments the sync manages - other assignees are left alone */
     marker: string;
@@ -143,9 +143,6 @@ export class EventSync {
         }
     }
 
-    /**
-     * Forget records whose Event has already ended on its own
-     */
     prune(): void {
         for (const external of Object.keys(this.cache)) {
             const expires = this.cache[external].expires;
@@ -156,9 +153,6 @@ export class EventSync {
         }
     }
 
-    /**
-     * End the Events of cached records that were not synced this run
-     */
     async end(): Promise<void> {
         this.prune();
 
@@ -247,7 +241,7 @@ export class EventSync {
                 editable: true,
                 links: [],
                 missions: [],
-                style: {}
+                style: call.style ?? {}
             });
 
             await this.assign(event.id, call.assignees, []);
@@ -257,10 +251,6 @@ export class EventSync {
         this.cache[call.external] = { id: event.id, hash, expires: ended };
     }
 
-    /**
-     * Reconcile the Assignments this sync manages on an Event with the current
-     * assignees - people assigned by users are left untouched
-     */
     private async assign(event: string, assignees: Array<Assignee>, current: Array<CoreEventAssignment>): Promise<void> {
         const managed = new Map(current.filter((a) => a.remarks === this.opts.marker).map((a) => [a.name, a]));
 
@@ -288,9 +278,14 @@ export class EventSync {
     private async findEvent(external: string): Promise<{ id: string } | null> {
         this.index ??= this.buildIndex();
 
-        const id = (await this.index).get(external);
+        try {
+            const id = (await this.index).get(external);
 
-        return id ? { id } : null;
+            return id ? { id } : null;
+        } catch (err) {
+            this.index = undefined;
+            throw err;
+        }
     }
 
     private index?: Promise<Map<string, string>>;

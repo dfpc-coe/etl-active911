@@ -10,11 +10,21 @@
 
 ## Version History
 
+### Pending Release
+
+### v4.14.0
+
+- :tada: Add the `Icons` input - JSONata queries evaluated against an alert, the first that matches sets the icon its Event is created with, chosen with the CloudTAK icon picker
+- :rocket: Split `task.ts` into an Active911 interface client (`lib/active911.ts`) & alert helpers (`lib/alert.ts`) with no change in behaviour
+- :bug: An alert row that isn't in the expected format is skipped & counted instead of dropping every later alert of its agency - an agency still fails when none of its rows are valid
+- :bug: A failed lookup of existing Events is retried by the next alert instead of failing every remaining alert of the run
+- :bug: A login answered with an HTTP error or a non-JSON body reports that instead of a JSON parse error
+- :bug: A cached session is only replaced by a new login when Active911 rejects the request - not on a network failure or a server error
+- :white_check_mark: Unit tests for responder, location & sent time parsing
+
 ### v4.13.0
 
 - :arrow_up: Update Core Dependencies
-
-### Pending Release
 
 ### v4.12.0
 

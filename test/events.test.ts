@@ -234,6 +234,20 @@ test('EventSync: a failing record does not stop the rest & end() is skippable', 
     assert.deepEqual(Object.keys(cache).sort(), ['A', 'B']);
 });
 
+test('EventSync: a failed index is rebuilt for the next record', async () => {
+    const api = new FakeAPI();
+    const list = api.Event.list;
+
+    let failures = 1;
+    api.Event.list = async (query) => {
+        if (failures-- > 0) throw new Error('other side closed');
+        return list(query);
+    };
+
+    const sync = await run(api, {}, [call('A', []), call('B', [])]);
+    assert.deepEqual(sync.counts, { created: 1, updated: 0, extended: 0, unchanged: 0, ended: 0, failed: 1 });
+});
+
 test('EventSync: duplicate external IDs within a run are written once', async () => {
     const api = new FakeAPI();
     const sync = await run(api, {}, [call('A', []), call('A', [])]);

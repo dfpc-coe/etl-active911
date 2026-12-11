@@ -11,11 +11,9 @@ export const PARSERS: DetailParser[] = [
     datedDash
 ];
 
-/** Values of the per-agency `Parser` environment option */
 export const PARSER_NAMES = ['auto', 'raw', ...PARSERS.map((p) => p.name)];
 
 export interface Narrative extends ParsedDetails {
-    /** Parser that produced the narrative - `raw` when the details were left as is */
     parser: string;
 }
 
@@ -25,14 +23,8 @@ function raw(details: string): Narrative {
 }
 
 /**
- * Parse the free text details of an alert into individual CAD notes
- *
  * An alert must always make it to the map so this never throws - details that
  * a parser doesn't recognise or fails on are returned as a single `raw` note
- *
- * @param details   Raw Active911 details
- * @param zone      IANA Zone that CAD timestamps are local to
- * @param name      Parser name, `raw` to disable parsing or `auto` to detect the format
  */
 export function parseNarrative(details: string, zone: string, name = 'auto'): Narrative {
     if (name === 'raw') return raw(details);
@@ -92,11 +84,6 @@ function labelled(fields: Record<string, string>): string {
         .join('\n');
 }
 
-/**
- * Markdown remarks for an alert - CAD notes are rendered as a table
- *
- * @param header    Labelled values shown above the notes - empty values are dropped
- */
 export function renderRemarks(
     header: Record<string, string>,
     narrative: Narrative,

@@ -1,6 +1,5 @@
 export type Placement = {
     coordinates: [number, number];
-    /** Where the position came from - alerts without one are placed at the configured fallback */
     source: 'alert' | 'place' | 'fallback';
 };
 
@@ -11,10 +10,6 @@ function toCoordinate(value: unknown): number | null {
     return num;
 }
 
-/**
- * Parse the FallbackCoordinates input - Latitude,Longitude - returning null
- * when unset or unusable so unlocated alerts are skipped
- */
 export function fallback(value?: string): [number, number] | null {
     if (!value || !value.trim()) return null;
 

@@ -21,7 +21,6 @@ export const TIMEZONE_MAPPINGS: Record<string, string> = {
     'GMT': 'Etc/GMT'
 };
 
-/** IANA zone of an Active911 timestamp ie: `12/08/2025 18:27:47 MST` - UTC if it isn't a known abbreviation */
 export function parseZone(timeStr: string): string {
     const parts = timeStr.trim().split(' ');
     return TIMEZONE_MAPPINGS[parts.at(-1) ?? ''] || 'UTC';
