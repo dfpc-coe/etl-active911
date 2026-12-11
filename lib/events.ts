@@ -28,6 +28,7 @@ export type Assignee = {
 
 export type SyncedCall = {
     external: string;
+    /** The type is only applied when the Event is created so a user can recategorise it */
     event: SyncedEvent;
     assignees: Array<Assignee>;
     /** Only applied when the Event is created so later edits by users are kept */
@@ -184,7 +185,8 @@ export class EventSync {
     }
 
     private async write(call: SyncedCall): Promise<void> {
-        const hash = EventSync.digest({ event: call.event, assignees: call.assignees, ended: call.ended });
+        const { type, ...update } = call.event;
+        const hash = EventSync.digest({ event: update, assignees: call.assignees, ended: call.ended });
 
         const now = Date.now();
         const hours = this.opts.expireHours ?? 0;
@@ -223,7 +225,7 @@ export class EventSync {
 
         if (cached) {
             try {
-                event = await this.api.Event.update(cached.id, { ...call.event, ended });
+                event = await this.api.Event.update(cached.id, { ...update, ended });
             } catch (err) {
                 if (EventSync.statusOf(err) !== 404) throw err;
                 delete this.cache[call.external];
@@ -235,7 +237,8 @@ export class EventSync {
             this.counts.updated++;
         } else {
             event = await this.api.Event.create({
-                ...call.event,
+                ...update,
+                type,
                 external_id: { system: this.opts.system, value: call.external },
                 ended,
                 editable: true,

@@ -15,6 +15,7 @@ import type { IconRule } from './lib/icon.js';
 
 /** MIL-STD-2525E Incident symbol - the CloudTAK default for a new Event */
 const EVENT_SIDC = '10034000001100000000';
+const EVENT_ICON = 'ec114d2e-0693-4779-920a-b311ae75d655/Service/911 Call';
 
 const Env = Type.Object({
     Username: Type.String({ description: 'Active911 Username' }),
@@ -30,8 +31,13 @@ const Env = Type.Object({
     EventType: Type.String({
         'default': EVENT_SIDC,
         '@widget': 'type',
-        'description': 'MIL-STD-2525E Symbol ID every alert Event is created with'
+        'description': 'MIL-STD-2525E Symbol ID an alert Event is created with unless an Icons row sets another'
     }),
+    EventIcon: Type.Optional(Type.String({
+        '@widget': 'icon',
+        'description': 'Icon an alert Event is created with unless an Icons row sets another - leave blank to use the default icon of the type',
+        'default': EVENT_ICON
+    })),
     Icons: Type.Optional(Type.Array(Type.Object({
         Query: Type.String({
             description: 'JSONata query evaluated against the alert - ie $contains(description, "FIRE") - leave blank to match every alert',
@@ -39,16 +45,16 @@ const Env = Type.Object({
         }),
         Type: Type.String({
             '@widget': 'type',
-            'description': 'MIL-STD-2525E Symbol ID an Event is given when the query matches - leave blank to use the EventType',
+            'description': 'MIL-STD-2525E Symbol ID an Event is created with when the query matches - leave blank to use the EventType',
             'default': ''
         }),
         Icon: Type.String({
             '@widget': 'icon',
-            'description': 'Icon an Event is created with when the query matches',
+            'description': 'Icon an Event is created with when the query matches - leave blank to use the EventIcon',
             'default': ''
         })
     }), {
-        description: 'Type & Icon of an alert Event - the first matching query wins & alerts that match none use the EventType and its default icon',
+        description: 'Type & Icon an alert Event is first created with - the first matching query wins & alerts that match none use the EventType & EventIcon',
         default: []
     })),
     ActiveHours: Type.Number({
@@ -237,11 +243,12 @@ export default class Task extends ETL {
 
         const metadata = { ...alert, narrative };
         const rule = await ruleFor(run.icons, metadata);
+        const icon = rule?.icon || env.EventIcon?.trim();
 
         await sync.sync({
             external: alert.id,
             ended,
-            style: rule?.icon ? { icon: rule.icon } : undefined,
+            style: icon ? { icon } : undefined,
             event: {
                 name: EventSync.clampName(alert.description.trim() || `Alert ${alert.id}`),
                 type: rule?.type || env.EventType || EVENT_SIDC,

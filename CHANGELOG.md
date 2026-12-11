@@ -12,6 +12,11 @@
 
 ### Pending Release
 
+### v4.16.0
+
+- :tada: Add the `EventIcon` input - the icon an alert Event is created with when no `Icons` row sets one, chosen with the CloudTAK icon picker and defaulting to the `Service/911 Call` icon of the CloudTAK iconset
+- :rocket: The Event type is only set when the Event is first created - an Event recategorised in CloudTAK keeps its type & a changed `EventType` no longer retypes existing Events
+
 ### v4.15.0
 
 - :tada: Add a `Type` column to the `Icons` input - a MIL-STD-2525E Symbol ID, chosen with the CloudTAK type picker, that overrides the `EventType` for alerts matching the row

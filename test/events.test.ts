@@ -169,7 +169,7 @@ test('EventSync: create, skip unchanged, extend, update, end', async () => {
     assert.deepEqual(api.names(a.id), [['E1', 'On Scene'], ['E3', 'Respond'], ['Jane IC', 'IC']]);
     assert.equal(b.active, false);
     assert.deepEqual(Object.keys(cache), ['A']);
-    assert.ok(api.log.includes(`update ${a.id} name,type,priority,geometry,location,remarks,metadata,ended`));
+    assert.ok(api.log.includes(`update ${a.id} name,priority,geometry,location,remarks,metadata,ended`));
 
     // Cache lost - the Event is found through the index, not duplicated
     for (const key of Object.keys(cache)) delete cache[key];
@@ -252,4 +252,26 @@ test('EventSync: duplicate external IDs within a run are written once', async ()
     const api = new FakeAPI();
     const sync = await run(api, {}, [call('A', []), call('A', [])]);
     assert.deepEqual(sync.counts.created, 1);
+});
+
+test('EventSync: the type is only set on create', async () => {
+    const api = new FakeAPI();
+    const cache: EventCache = {};
+    await run(api, cache, [call('A', [])]);
+
+    const [event] = [...api.events.values()];
+    assert.equal(event.type, '10034000001100000000');
+    event.type = '10034000001313000000';
+
+    const retyped = call('A', []);
+    retyped.event.type = '10034000001400000000';
+    let sync = await run(api, cache, [retyped]);
+    assert.equal(sync.counts.unchanged, 1);
+    assert.deepEqual(api.log, []);
+
+    retyped.event.remarks = 'changed';
+    sync = await run(api, cache, [retyped]);
+    assert.equal(sync.counts.updated, 1);
+    assert.equal(event.type, '10034000001313000000');
+    assert.equal(event.remarks, 'changed');
 });
