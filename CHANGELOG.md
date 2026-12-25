@@ -12,6 +12,11 @@
 
 ### Pending Release
 
+### v4.17.0
+
+- :arrow_up: Update `@tak-ps/node-safeurl` to v1.11.0 - guards the connect address against DNS rebinding and drops credential headers on a cross-origin redirect
+- :rocket: Pass the tag name to the release workflow through the environment & add a `.dockerignore`
+
 ### v4.16.0
 
 - :tada: Add the `EventIcon` input - the icon an alert Event is created with when no `Icons` row sets one, chosen with the CloudTAK icon picker and defaulting to the `Service/911 Call` icon of the CloudTAK iconset
