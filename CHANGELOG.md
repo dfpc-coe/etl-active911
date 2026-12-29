@@ -12,6 +12,10 @@
 
 ### Pending Release
 
+### v4.18.0
+
+- :arrow_up: Replace `jsonata` with `@tak-ps/jsonata` v2.5.0, a hardened build of the JSONata library
+
 ### v4.17.0
 
 - :arrow_up: Update `@tak-ps/node-safeurl` to v1.11.0 - guards the connect address against DNS rebinding and drops credential headers on a cross-origin redirect

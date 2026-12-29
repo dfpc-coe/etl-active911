@@ -1,4 +1,4 @@
-import jsonata from 'jsonata';
+import jsonata from '@tak-ps/jsonata';
 
 export type IconInput = {
     Query: string;
