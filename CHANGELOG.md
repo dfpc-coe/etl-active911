@@ -12,6 +12,10 @@
 
 ### Pending Release
 
+### v4.19.0
+
+- :rocket: Performance improvements to A911 Export Parsing
+
 ### v4.18.0
 
 - :arrow_up: Replace `jsonata` with `@tak-ps/jsonata` v2.5.0, a hardened build of the JSONata library

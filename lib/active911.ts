@@ -39,9 +39,13 @@ export class InterfaceError extends Error {
     }
 }
 
-function unwrap(text: string, prefix: RegExp, suffix: RegExp): unknown {
+function unwrap(text: string): unknown {
+    const start = text.indexOf('{');
+    const end = text.lastIndexOf('}');
+
     try {
-        return JSON.parse(text.trim().replace(prefix, '').replace(suffix, ''));
+        if (start === -1 || end < start) throw new Error('no JSON object');
+        return JSON.parse(text.slice(start, end + 1));
     } catch {
         throw new InterfaceError(`Unexpected Active911 response: ${text.trim().slice(0, 200)}`);
     }
@@ -139,7 +143,7 @@ export async function login(username: string, password: string): Promise<{
 
     if (!res.ok) throw new InterfaceError(`Active911 Login Failed: HTTP ${res.status}`, res.status);
 
-    const body = unwrap(await res.text(), /^\(/, /\)$/);
+    const body = unwrap(await res.text());
 
     const message = isObject(body) ? body.message : undefined;
 
@@ -188,7 +192,7 @@ export async function archivedAlerts(session: Session, agency: number, hours: nu
 
     if (!res.ok) throw new InterfaceError(await res.text(), res.status);
 
-    const alerts = unwrap(await res.text(), /^[^{]+/, /[^}]+$/);
+    const alerts = unwrap(await res.text());
 
     if (!Value.Check(AlertsResponse, alerts)) throw new InterfaceError(`Unexpected Active911 response: ${JSON.stringify(alerts)}`);
 
