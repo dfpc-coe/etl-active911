@@ -12,6 +12,10 @@
 
 ### Pending Release
 
+### v4.20.1
+
+- :bug: Include the `call-for-service` parser file that was missing from v4.20.0
+
 ### v4.20.0
 
 - :tada: Add the `call-for-service` details parser - untimed notes closed by a `CallForService` / `IncidentDetail` trailer
