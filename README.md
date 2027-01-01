@@ -63,6 +63,7 @@ Each agency has a `Parser` option:
 | `raw` | Leave the details as is |
 | `spillman` | Spillman/Flex - `HH mm ss MM DD YYYY :  text` notes with a `Dispatch:` trailer |
 | `dated-dash` | A single leading date followed by `HH:mm:ss user - text` notes with a `TIME:` trailer |
+| `call-for-service` | Untimed notes closed by a `CallForService` / `IncidentDetail` trailer, optionally led by `HH:mm:ss new units:` changes and followed by `NAME:` / `PHONE:` |
 
 To support a new format add a parser to `lib/parsers/`, register it in `lib/parsers/index.ts` and add a scrubbed
 sample of the details to `test/parsers.test.ts` - CAD notes routinely contain names & medical information.

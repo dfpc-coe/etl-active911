@@ -1,5 +1,6 @@
 import moment from 'moment-timezone';
 import type { DetailParser, NarrativeEntry, ParsedDetails } from './types.js';
+import callForService from './call-for-service.js';
 import datedDash from './dated-dash.js';
 import spillman from './spillman.js';
 
@@ -8,7 +9,8 @@ export type { DetailParser, NarrativeEntry, ParsedDetails };
 /** In the order that `auto` detection tests them */
 export const PARSERS: DetailParser[] = [
     spillman,
-    datedDash
+    datedDash,
+    callForService
 ];
 
 export const PARSER_NAMES = ['auto', 'raw', ...PARSERS.map((p) => p.name)];
@@ -55,6 +57,8 @@ function cell(text: string): string {
 }
 
 function notesTable(entries: NarrativeEntry[], zone: string): string {
+    if (!entries.some((e) => e.time || e.author)) return entries.map((e) => e.text).join('\n\n');
+
     const authored = entries.some((e) => e.author);
 
     const days = new Set(entries

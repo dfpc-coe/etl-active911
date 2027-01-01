@@ -10,7 +10,7 @@ const DATED_DASH = '9/18/2026    13:21:10   jdoe - CO ALARM GOING OFF      13:21
 const SPILLMAN = '15 54 54 09 18 2026 :  Jane Doe is at the rec center in a white jeep, throwing up blood 15 55 57 09 18 2026 :  Jane Doe Chief Complaint Non: traumatic (medical) bleeding 1st Party Alone :  42: year: old, Female, Conscious, Breathing. 15 56 45 09 18 2026 :  Jane Doe Dispatch Code 21D05 (Abnormal breathing) Suffix M (MEDICAL) Un\nDispatch: New Call from Spillman at Dispatch|';
 
 test('Parser Names', () => {
-    assert.deepEqual(PARSER_NAMES, ['auto', 'raw', 'spillman', 'dated-dash']);
+    assert.deepEqual(PARSER_NAMES, ['auto', 'raw', 'spillman', 'dated-dash', 'call-for-service']);
 });
 
 test('dated-dash: auto detected', () => {
@@ -205,4 +205,49 @@ test('renderRemarks: raw details are not put in a table', () => {
     const remarks = renderRemarks({ Groups: 'EN31' }, parseNarrative('STRUCTURE FIRE', ZONE), ZONE);
 
     assert.equal(remarks, '**Groups:** EN31\n\nSTRUCTURE FIRE');
+});
+
+const CALL_FOR_SERVICE = '00:16:18 new units: SO14\n00:16:18 new address: E MAIN ST  N SUMMIT BLVD\nRED SUV IN THE DITCH \n\n\n\nNO INJURIES LSW - \n\nBLK SHIRT \n\n  CallForService\n\nIncidentDetail\nNAME: JANE DOE\nPHONE: 970-5550100';
+
+test('call-for-service: auto detected', () => {
+    assert.deepEqual(parseNarrative(CALL_FOR_SERVICE, ZONE), {
+        parser: 'call-for-service',
+        entries: [
+            { text: 'RED SUV IN THE DITCH' },
+            { text: 'NO INJURIES LSW - BLK SHIRT' }
+        ],
+        fields: {
+            'New Units': 'SO14',
+            Updated: '00:16:18 into the call',
+            'New Address': 'E MAIN ST  N SUMMIT BLVD',
+            Caller: 'JANE DOE',
+            Phone: '970-5550100'
+        }
+    });
+});
+
+test('call-for-service: a changed description spans two lines & empty changes are dropped', () => {
+    const narrative = parseNarrative('01:51:21 new description: DOMES\n- DOMESTIC-ACTIVE INCIDENT\n01:51:21 new units: \nARGUING ON PICKUP \n\n  CallForService\n\nIncidentDetail', ZONE);
+
+    assert.deepEqual(narrative.fields, {
+        'New Description': 'DOMES - DOMESTIC-ACTIVE INCIDENT',
+        Updated: '01:51:21 into the call'
+    });
+    assert.deepEqual(narrative.entries, [{ text: 'ARGUING ON PICKUP' }]);
+});
+
+test('call-for-service: details of only the trailer', () => {
+    assert.deepEqual(parseNarrative('CallForService\n\nIncidentDetail', ZONE), {
+        parser: 'call-for-service',
+        entries: [{ text: 'No call notes' }],
+        fields: {}
+    });
+});
+
+test('call-for-service: untimed notes are written as paragraphs', () => {
+    assert.equal(renderRemarks({ Priority: '1' }, parseNarrative(CALL_FOR_SERVICE, ZONE), ZONE), [
+        '**Priority:** 1',
+        'RED SUV IN THE DITCH\n\nNO INJURIES LSW - BLK SHIRT',
+        '**New Units:** SO14\n**Updated:** 00:16:18 into the call\n**New Address:** E MAIN ST  N SUMMIT BLVD\n**Caller:** JANE DOE\n**Phone:** 970-5550100'
+    ].join('\n\n'));
 });

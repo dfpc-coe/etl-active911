@@ -12,6 +12,11 @@
 
 ### Pending Release
 
+### v4.20.0
+
+- :tada: Add the `call-for-service` details parser - untimed notes closed by a `CallForService` / `IncidentDetail` trailer
+- :rocket: Notes without a time or author are written as paragraphs instead of a table
+
 ### v4.19.0
 
 - :rocket: Performance improvements to A911 Export Parsing
